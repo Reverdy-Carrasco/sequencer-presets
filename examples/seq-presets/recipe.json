@@ -1,0 +1,35 @@
+{
+  "about": "Presets for the sequencers, as the unit has them for its sounds. Shift and the sequencer key: the presets of each sequencer stand in ochre beside it; the second knob loads them, T1 renames, T4 deletes. The sequencer key held for two seconds saves. Other packs' sequencers join with seq_presets.h.",
+  "name": "seq presets",
+  "version": 1,
+  "interface": 1,
+  "build": "build_seq_presets",
+  "sources": [
+    "examples/seq-presets/seq_presets.cpp",
+    "examples/seq-presets/seq_presets.s",
+    "examples/seq-presets/seq_presets_card.s",
+    "examples/seq-presets/seq_presets_table.s"
+  ],
+  "works_with": [],
+  "serves": [],
+  "exports": ["op1f_seq_presets_join"],
+  "pictures": [],
+  "card": {
+    "level": 6,
+    "frame": "seq_presets_frame",
+    "pick": null,
+    "pictures": false,
+    "input": "seq_presets_input",
+    "folders": [
+      { "name": "seq-synth", "place": "seq-synth", "shown": false },
+      { "name": "seq-drum", "place": "seq-drum", "shown": false }
+    ],
+    "asks": [
+      { "kind": "memory", "name": "seq-presets", "bytes": 53248, "align": 32 }
+    ]
+  },
+  "marks": [],
+  "named": true,
+  "sum": true,
+  "path": null
+}

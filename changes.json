@@ -1,0 +1,3 @@
+{"changes": [
+  {"version": 1, "date": "2026-12-28", "items": ["Save, load, rename and delete presets for every sequencer.", "Sequencers from other packs can have presets in the same list."]}
+]}

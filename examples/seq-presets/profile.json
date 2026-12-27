@@ -1,0 +1,105 @@
+{
+ "schema": 2,
+ "id": "op1f-1.7.3-seq-presets",
+ "device": "OP-1 Field",
+ "firmware_version": "1.7.3+0",
+ "cpu": "bf703",
+ "about": [
+  "The six places where the pack `seq presets` changes OS 1.7.3+0 of the OP-1 Field. No byte of the firmware is in this file.",
+  "tools/table_build.py writes seq_presets_table.s from it."
+ ],
+ "stock_sha256": "d134eb1ac7ad88e8370d988329cd5d7419f016005b1d269034f9cf7166fad0ec",
+ "stock_bytes": 2079016,
+ "module_base": "0x8d2e4234",
+ "reserved_bytes": 2097152,
+ "patches": [
+  {
+   "address": "0x8c0c108a",
+   "length": 8,
+   "sum": "0x79867ff2",
+   "group": "seq presets",
+   "name": "In the opening of the list of sequencers: the call of the browser, with the move before it and the stack given back behind it."
+  },
+  {
+   "address": "0x8c0bfb2a",
+   "length": 8,
+   "sum": "0x3a2f7b8f",
+   "group": "seq presets",
+   "name": "In the browser, a sound renamed: the call that writes the new name into the list of sounds."
+  },
+  {
+   "address": "0x8fc63dfc",
+   "length": 8,
+   "sum": "0x43508940",
+   "group": "seq presets",
+   "name": "In the save popup's draw: the call that writes the slot's number as a text."
+  },
+  {
+   "address": "0x8400fbd4",
+   "length": 4,
+   "sum": "0x475d3df9",
+   "group": "seq presets",
+   "name": "A word in the browser's table of functions: a key down."
+  },
+  {
+   "address": "0x8400fbd8",
+   "length": 4,
+   "sum": "0x04a14b99",
+   "group": "seq presets",
+   "name": "A word in the browser's table of functions: a key down with shift."
+  },
+  {
+   "address": "0x8400fbe0",
+   "length": 4,
+   "sum": "0x4cb574a5",
+   "group": "seq presets",
+   "name": "A word in the browser's table of functions: a knob turned."
+  }
+ ],
+ "image": [],
+ "tables": [
+  {
+   "file": "examples/seq-presets/seq_presets_table.s",
+   "part": "seq presets",
+   "symbol": "op1f_boot_table",
+   "entries": [
+    {
+     "address": "0x8c0c108a",
+     "form": "call",
+     "target": "seq_presets_open_place",
+     "does": "Opens the browser on our rows, which are the unit's with the presets behind them."
+    },
+    {
+     "address": "0x8c0bfb2a",
+     "form": "call",
+     "target": "seq_presets_name",
+     "does": "A preset of a sequencer is renamed among ours; a sound goes on to the firmware's function."
+    },
+    {
+     "address": "0x8fc63dfc",
+     "form": "call",
+     "target": "seq_presets_number",
+     "does": "For a sequencer writes the letter of its icon; a slot's number goes on to the firmware's function."
+    },
+    {
+     "address": "0x8400fbd4",
+     "form": "word",
+     "target": "seq_presets_key",
+     "does": "Lift and drop are left alone over our rows; everything else goes on to the firmware's function."
+    },
+    {
+     "address": "0x8400fbd8",
+     "form": "word",
+     "target": "seq_presets_shift_key",
+     "does": "No folder of sounds is made from our rows; everything else goes on to the firmware's function."
+    },
+    {
+     "address": "0x8400fbe0",
+     "form": "word",
+     "target": "seq_presets_turn",
+     "does": "Over our rows the first knob leaves the pattern alone and the second loads a preset; any other list goes on to the firmware's function."
+    }
+   ]
+  }
+ ]
+}
