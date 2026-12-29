@@ -5,7 +5,7 @@
  "firmware_version": "1.7.3+0",
  "cpu": "bf703",
  "about": [
-  "The six places where the pack `seq presets` changes OS 1.7.3+0 of the OP-1 Field. No byte of the firmware is in this file.",
+  "The five places where the pack `seq presets` changes OS 1.7.3+0 of the OP-1 Field. No byte of the firmware is in this file.",
   "tools/table_build.py writes seq_presets_table.s from it."
  ],
  "stock_sha256": "d134eb1ac7ad88e8370d988329cd5d7419f016005b1d269034f9cf7166fad0ec",
@@ -26,13 +26,6 @@
    "sum": "0x3a2f7b8f",
    "group": "seq presets",
    "name": "In the browser, a sound renamed: the call that writes the new name into the list of sounds."
-  },
-  {
-   "address": "0x8fc63dfc",
-   "length": 8,
-   "sum": "0x43508940",
-   "group": "seq presets",
-   "name": "In the save popup's draw: the call that writes the slot's number as a text."
   },
   {
    "address": "0x8400fbd4",
@@ -74,12 +67,6 @@
      "form": "call",
      "target": "seq_presets_name",
      "does": "A preset of a sequencer is renamed among ours; a sound goes on to the firmware's function."
-    },
-    {
-     "address": "0x8fc63dfc",
-     "form": "call",
-     "target": "seq_presets_number",
-     "does": "For a sequencer writes the letter of its icon; a slot's number goes on to the firmware's function."
     },
     {
      "address": "0x8400fbd4",

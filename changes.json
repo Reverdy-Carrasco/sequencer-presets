@@ -1,3 +1,4 @@
 {"changes": [
+  {"version": 2, "date": "2026-12-29", "items": ["The SAVED window shows the unit's own badge, the one of SEQ OFF."]},
   {"version": 1, "date": "2026-12-28", "items": ["Save, load, rename and delete presets for every sequencer.", "Sequencers from other packs can have presets in the same list."]}
 ]}

@@ -4,7 +4,7 @@ An [open-field](https://github.com/LaP0573/open-field) pack for the OP-1 Field (
 
 | Hold SEQ to save | SHIFT + SEQ to load |
 |---|---|
-| ![The unit's own popup says SAVED](docs/images/saved.png) | ![The list of sequencers in blue, with the presets of PATTERN in ochre](docs/images/list.png) |
+| ![The unit's own popup says SAVED, with the badge of SEQ OFF](docs/images/saved.png) | ![The list of sequencers in blue, with the presets of PATTERN in ochre](docs/images/list.png) |
 
 *Captured in the op1emu emulator.*
 
@@ -41,7 +41,7 @@ The unit shows the pack as `seq presets`, because names stop at 15 characters. I
 
 ## State
 
-**Version 1, 28 December 2026. Validated on a real OP-1 Field**, after tests in the [op1emu](https://github.com/atticusmas/op1emu) emulator.
+**Version 2, 29 December 2026. Validated on a real OP-1 Field**, after tests in the [op1emu](https://github.com/atticusmas/op1emu) emulator.
 
 Checked in the emulator:
 

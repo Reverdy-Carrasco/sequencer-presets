@@ -12,7 +12,6 @@
 op1f_boot_table:
     .long 0x00000012, 0x8c0c108a, seq_presets_open_place, 0x79867ff2, 0    /* Opens the browser on our rows, which are the unit's with the presets behind them. */
     .long 0x00000012, 0x8c0bfb2a, seq_presets_name, 0x3a2f7b8f, 0    /* A preset of a sequencer is renamed among ours; a sound goes on to the firmware's function. */
-    .long 0x00000012, 0x8fc63dfc, seq_presets_number, 0x43508940, 0    /* For a sequencer writes the letter of its icon; a slot's number goes on to the firmware's function. */
     .long 0x00000010, 0x8400fbd4, seq_presets_key, 0x475d3df9, 0    /* Lift and drop are left alone over our rows; everything else goes on to the firmware's function. */
     .long 0x00000010, 0x8400fbd8, seq_presets_shift_key, 0x04a14b99, 0    /* No folder of sounds is made from our rows; everything else goes on to the firmware's function. */
     .long 0x00000010, 0x8400fbe0, seq_presets_turn, 0x4cb574a5, 0    /* Over our rows the first knob leaves the pattern alone and the second loads a preset; any other list goes on to the firmware's function. */

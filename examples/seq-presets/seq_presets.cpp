@@ -82,7 +82,7 @@ enum : u32 { KNOB_ROW = 0x78, KNOB_CHILD = 0x98, CHOSEN = 0x5a, EDITING = 0x4c }
 #define SAVED() FN(V0, 0x8fc63588u)()
 #define SAVE_FULL(slot, synth) FN(void (*)(u32, u32), 0x8fc6355cu)((slot), (synth))
 #define SAVE_HIDE() FN(V0, 0x8fc6351cu)()
-enum { OUR_SLOT = 1000 };                                           // the popup's number for a sequencer: drawn as its icon
+enum { OUR_SLOT = 1000 };                                           // the popup's number for a sequencer
 
 static const char* const OWN[NATIVE] = { "pattern", "endless", "tombola", "finger", "sketch", "arpeggio", "hold" };
 static const char* const STORED[NATIVE][2] = { { "drumseq_synth", "drumseq_drum" }, { "endless_synth", "endless_drum" }, { 0, 0 },
@@ -112,7 +112,6 @@ void seq_presets_name(u32, u32, FwText*) OP1F_NAMED("seq_presets_name");
 u32 seq_presets_key(u32, const u32*) OP1F_NAMED("seq_presets_key");
 u32 seq_presets_shift_key(u32, const u32*) OP1F_NAMED("seq_presets_shift_key");
 void seq_presets_turn(u32, u32, int) OP1F_NAMED("seq_presets_turn");
-void seq_presets_number(char*, u32, const char*, int) OP1F_NAMED("seq_presets_number");
 extern const void* const seq_presets_observer_table[14] OP1F_NAMED("seq_presets_observer_table");
 extern u32 seq_presets_real OP1F_NAMED("seq_presets_real");              // the unit's own observer, for the functions passed on
 }
@@ -353,12 +352,6 @@ extern "C" void seq_presets_turn(u32 c, u32 knob, int turn) {
         unit(c, knob, turn);
         turning = NOT_TURNING;
     }
-}
-
-// The number in the unit's save popup: a slot's, or the sequencer's icon (the letter Q of the unit's font).
-extern "C" void seq_presets_number(char* out, u32 room, const char* format, int number) {
-    if (number == OUR_SLOT + 1) { out[0] = 'Q'; out[1] = 0; return; }
-    FN(int (*)(char*, u32, const char*, ...), 0x8c061d70u)(out, room, format, number);
 }
 
 // ---- The sequencers' data, on the display thread --------------------------------------------------------------------
@@ -752,9 +745,60 @@ static void hold(const Op1fFrame* now) {
     if (save((u32)seq, side, place, text)) SAVED(); else SAVE_FULL(OUR_SLOT, side == 0u);
 }
 
+// ---- The save popup's badge, on the display thread ------------------------------------------------------------------
+//
+// In the place of a sound's number stands the badge of SEQ OFF, drawn by the unit from its own picture (seq_popup.svg). No place of
+// the firmware is changed for it: the popup is one object the unit makes once, and it is given a copy of its table with our
+// draw in it, which passes on whatever is not our popup. Other packs may do the same: each keeps the one before it.
+enum : u32 { POPUP = 0x84c9b484u, POPUP_SLOT = 0x84c9b470u, MATRIX = 0x0802fec8u };
+// A part of a picture: its parts from +0x48 to +0x4c, the function that draws it at +8 of its table.
+#define PARTS(part) W((part) + 0x48u)
+#define PARTS_END(part) W((part) + 0x4cu)
+static u32 popup_table[9];
+typedef void (*DrawFn)(void* popup, u32 time);                       // time: since the last draw, which ends the popup
+static DrawFn unit_draw;
+static void draw_part(u32 picture, u32 part, int x) {               // as the unit draws a whole picture: the picture, for its colours,
+    u32 how[12];                                                    // the matrix of the screen, and an offset
+    how[0] = picture;
+    for (u32 i = 0; i < 9u; ++i) how[1u + i] = W(MATRIX + i * 4u);
+    how[10] = (u32)x & 0xffffu;
+    how[11] = 0;
+    FN(void (*)(u32, const u32*), W(W(part) + 8u))(part, how);
+}
+enum : u32 { NOTICE = 0x84c9c018u };                                   // the notice of SEQ OFF: its picture at +4
+enum { BADGE_X = -17 };                                               // it is narrower: its badge stands 17 pixels to the right
+static void draw_badge() {
+    u32 picture = W(NOTICE + 4u);
+    if (picture == 0u) return;
+    u32 dots = FN(u32 (*)(u32, const char*, u32), 0x8fc25cc0u)(NOTICE, "Q", 1);      // 0 when it is not there
+    // The picture's parts: the frame, the badge's square, the black behind the words, the dots, the words.
+    u32 at = PARTS(picture);
+    while (at != PARTS_END(picture) && W(at) != dots) at += 4u;
+    if (dots == 0u || at == PARTS_END(picture) || at - PARTS(picture) < 8u) return;
+    draw_part(picture, W(at - 8u), BADGE_X);
+    draw_part(picture, dots, BADGE_X);
+}
+static void popup_draw(void* popup, u32 time) {
+    if (W(POPUP_SLOT) != (u32)OUR_SLOT) { unit_draw(popup, time); return; }
+    u32 synth = W((u32)popup + 0x1cu), drum = W((u32)popup + 0x20u), a = PARTS_END(synth), b = PARTS_END(drum);
+    PARTS_END(synth) = PARTS(synth); PARTS_END(drum) = PARTS(drum);  // the sound's own badge left out, for this draw
+    unit_draw(popup, time);
+    PARTS_END(synth) = a; PARTS_END(drum) = b;
+    draw_badge();
+}
+static void take_popup() {
+    if (unit_draw != 0 || W(POPUP) == 0u || W(POPUP + 0x1cu) == 0u || W(POPUP + 0x20u) == 0u) return;   // not made yet: at a later frame
+    u32 from = W(POPUP) - 8u;
+    for (u32 i = 0; i < 9u; ++i) popup_table[i] = W(from + i * 4u);
+    unit_draw = (DrawFn)popup_table[2 + 3];
+    popup_table[2 + 3] = (u32)&popup_draw;
+    W(POPUP) = (u32)&popup_table[2];
+}
+
 extern "C" void seq_presets_frame(const Op1fFrame* now) OP1F_NAMED("seq_presets_frame");
 extern "C" void seq_presets_frame(const Op1fFrame* now) {
     if (seqs == 0u) { for (u32 i = 0; i < (u32)NATIVE; ++i) put(names[i], 0, 16, OWN[i]); seqs = NATIVE; }
+    take_popup();
     if (!scanned) { if (now->disk == 0u) scan(); return; }
     if (now->disk == 0u && changes_seen != changes) { changes_seen = changes; follow(); }
     if (opens_seen != opens) { opens_seen = opens; forget_own(); }

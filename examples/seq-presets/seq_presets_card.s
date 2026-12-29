@@ -21,7 +21,7 @@ op1f_card_seq_presets_level:
 .global op1f_card_seq_presets
 .type op1f_card_seq_presets, STT_OBJECT
 op1f_card_seq_presets:
-    .long 0x44524143, 64, 6, 1
+    .long 0x44524143, 64, 6, 2
     .ascii "seq presets"
     .fill 5, 1, 0
     .long seq_presets_frame
